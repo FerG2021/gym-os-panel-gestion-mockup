@@ -1,0 +1,1263 @@
+<!doctype html>
+<html lang="es">
+	<head>
+		<meta charset="UTF-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+		<title>GymOS • Panel de Gestión</title>
+		<script src="https://cdn.tailwindcss.com"></script>
+		<script src="https://unpkg.com/lucide@latest"></script>
+		<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+		<link
+			href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+			rel="stylesheet"
+		/>
+		<style>
+			body {
+				font-family: "Inter", sans-serif;
+			}
+			.tab-active {
+				background-color: #0f172a;
+				color: #ffffff;
+			}
+		</style>
+	</head>
+	<body
+		class="bg-slate-50 text-slate-800 antialiased flex h-screen overflow-hidden"
+	>
+		<!-- Sidebar (Desktop First) -->
+		<aside
+			id="sidebar"
+			class="fixed inset-y-0 left-0 z-40 w-64 bg-white border-r border-slate-200 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 lg:static transition-transform duration-200"
+		>
+			<div>
+				<!-- Brand -->
+				<div
+					class="h-16 px-6 flex items-center justify-between border-b border-slate-100"
+				>
+					<div class="flex items-center gap-2.5">
+						<div
+							class="w-8 h-8 rounded-lg bg-slate-900 text-emerald-400 flex items-center justify-center"
+						>
+							<i data-lucide="activity" class="w-5 h-5"></i>
+						</div>
+						<div>
+							<span
+								class="font-bold text-slate-900 tracking-tight block leading-none"
+								>GymOS</span
+							>
+							<span class="text-[11px] text-slate-400 font-medium"
+								>Iron Gym Quimilí</span
+							>
+						</div>
+					</div>
+					<button
+						onclick="toggleSidebar()"
+						class="lg:hidden text-slate-400 hover:text-slate-600"
+					>
+						<i data-lucide="x" class="w-5 h-5"></i>
+					</button>
+				</div>
+
+				<!-- Navigation -->
+				<nav class="p-4 space-y-1">
+					<button
+						onclick="switchTab('dashboard')"
+						id="nav-dashboard"
+						class="nav-btn tab-active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition"
+					>
+						<i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+						<span>Resumen y Métricas</span>
+					</button>
+					<button
+						onclick="switchTab('members')"
+						id="nav-members"
+						class="nav-btn text-slate-600 hover:bg-slate-100 w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition"
+					>
+						<div class="flex items-center gap-3">
+							<i data-lucide="users" class="w-4 h-4"></i>
+							<span>Socios y Cuotas</span>
+						</div>
+						<span
+							class="text-xs bg-rose-100 text-rose-700 font-semibold px-2 py-0.5 rounded-full"
+							>3</span
+						>
+					</button>
+					<button
+						onclick="switchTab('access')"
+						id="nav-access"
+						class="nav-btn text-slate-600 hover:bg-slate-100 w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition"
+					>
+						<i data-lucide="door-open" class="w-4 h-4"></i>
+						<span>Ingresos en Puerta</span>
+					</button>
+					<button
+						onclick="switchTab('pos')"
+						id="nav-pos"
+						class="nav-btn text-slate-600 hover:bg-slate-100 w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition"
+					>
+						<i data-lucide="shopping-bag" class="w-4 h-4"></i>
+						<span>Caja y Kiosco</span>
+					</button>
+					<button
+						onclick="switchTab('routines')"
+						id="nav-routines"
+						class="nav-btn text-slate-600 hover:bg-slate-100 w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition"
+					>
+						<i data-lucide="clipboard-list" class="w-4 h-4"></i>
+						<span>Rutinas y Staff</span>
+					</button>
+				</nav>
+			</div>
+
+			<!-- Bottom User / Shift Info -->
+			<div class="p-4 border-t border-slate-100 space-y-3">
+				<div
+					class="bg-slate-50 rounded-xl p-3 border border-slate-200/70"
+				>
+					<div class="flex items-center justify-between text-xs mb-1">
+						<span class="text-slate-500">Caja Turno Mañana</span>
+						<span
+							class="w-2 h-2 rounded-full bg-emerald-500"
+						></span>
+					</div>
+					<p class="font-bold text-slate-900 text-sm">$ 148.500,00</p>
+				</div>
+				<div class="flex items-center gap-3 px-1">
+					<div
+						class="w-8 h-8 rounded-full bg-slate-200 flex items-center justify-center font-bold text-xs text-slate-700"
+					>
+						AD
+					</div>
+					<div class="overflow-hidden">
+						<p
+							class="text-xs font-semibold text-slate-900 truncate"
+						>
+							Admin Principal
+						</p>
+						<p class="text-[11px] text-slate-400 truncate">
+							Dueño • Plan Pro
+						</p>
+					</div>
+				</div>
+			</div>
+		</aside>
+
+		<!-- Main Workspace -->
+		<div class="flex-1 flex flex-col min-w-0 overflow-hidden">
+			<!-- Top Header -->
+			<header
+				class="h-16 bg-white border-b border-slate-200 px-6 flex items-center justify-between shrink-0"
+			>
+				<div class="flex items-center gap-3">
+					<button
+						onclick="toggleSidebar()"
+						class="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100"
+					>
+						<i data-lucide="menu" class="w-5 h-5"></i>
+					</button>
+					<h1
+						id="page-title"
+						class="text-lg font-bold text-slate-900"
+					>
+						Resumen General
+					</h1>
+				</div>
+
+				<div class="flex items-center gap-3">
+					<button
+						onclick="openModal('modal-new-member')"
+						class="bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-medium px-3.5 py-2 rounded-xl flex items-center gap-2 transition shadow-sm"
+					>
+						<i data-lucide="user-plus" class="w-4 h-4"></i>
+						<span>Nuevo Socio</span>
+					</button>
+				</div>
+			</header>
+
+			<!-- Scrollable Content -->
+			<main class="flex-1 overflow-y-auto p-6 space-y-6">
+				<!-- SECTION 1: DASHBOARD -->
+				<section id="sec-dashboard" class="space-y-6">
+					<!-- KPI Cards -->
+					<div
+						class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4"
+					>
+						<div
+							class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm"
+						>
+							<div
+								class="flex items-center justify-between text-slate-500 text-xs font-medium"
+							>
+								<span>INGRESOS DEL MES</span>
+								<span
+									class="p-2 rounded-lg bg-emerald-50 text-emerald-600"
+									><i
+										data-lucide="dollar-sign"
+										class="w-4 h-4"
+									></i
+								></span>
+							</div>
+							<p class="text-2xl font-bold text-slate-900 mt-2">
+								$ 2.450.000
+							</p>
+							<p
+								class="text-xs text-emerald-600 font-medium mt-1 flex items-center gap-1"
+							>
+								<i
+									data-lucide="trending-up"
+									class="w-3.5 h-3.5"
+								></i>
+								+14% vs mes anterior
+							</p>
+						</div>
+
+						<div
+							class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm"
+						>
+							<div
+								class="flex items-center justify-between text-slate-500 text-xs font-medium"
+							>
+								<span>SOCIOS ACTIVOS</span>
+								<span
+									class="p-2 rounded-lg bg-blue-50 text-blue-600"
+									><i data-lucide="users" class="w-4 h-4"></i
+								></span>
+							</div>
+							<p class="text-2xl font-bold text-slate-900 mt-2">
+								164
+							</p>
+							<p class="text-xs text-slate-500 mt-1">
+								18 nuevos este mes
+							</p>
+						</div>
+
+						<div
+							class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm"
+						>
+							<div
+								class="flex items-center justify-between text-slate-500 text-xs font-medium"
+							>
+								<span>CUOTAS VENCIDAS</span>
+								<span
+									class="p-2 rounded-lg bg-rose-50 text-rose-600"
+									><i
+										data-lucide="alert-circle"
+										class="w-4 h-4"
+									></i
+								></span>
+							</div>
+							<p class="text-2xl font-bold text-slate-900 mt-2">
+								12
+							</p>
+							<p class="text-xs text-rose-600 font-medium mt-1">
+								$ 180.000 pendientes de cobro
+							</p>
+						</div>
+
+						<div
+							class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm"
+						>
+							<div
+								class="flex items-center justify-between text-slate-500 text-xs font-medium"
+							>
+								<span>ASISTENCIAS HOY</span>
+								<span
+									class="p-2 rounded-lg bg-amber-50 text-amber-600"
+									><i
+										data-lucide="footprints"
+										class="w-4 h-4"
+									></i
+								></span>
+							</div>
+							<p class="text-2xl font-bold text-slate-900 mt-2">
+								73
+							</p>
+							<p class="text-xs text-slate-500 mt-1">
+								Hora pico: 19:00 - 21:00 hs
+							</p>
+						</div>
+					</div>
+
+					<!-- Charts Row -->
+					<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+						<div
+							class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm"
+						>
+							<div class="flex items-center justify-between mb-4">
+								<div>
+									<h2
+										class="font-bold text-slate-900 text-sm"
+									>
+										Evolución de Facturación vs Gastos
+									</h2>
+									<p class="text-xs text-slate-400">
+										Últimos 6 meses (ARS)
+									</p>
+								</div>
+							</div>
+							<div class="h-64">
+								<canvas id="revenueChart"></canvas>
+							</div>
+						</div>
+
+						<div
+							class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm"
+						>
+							<div class="mb-4">
+								<h2 class="font-bold text-slate-900 text-sm">
+									Concurrencia por Franja Horaria
+								</h2>
+								<p class="text-xs text-slate-400">
+									Promedio semanal en puerta
+								</p>
+							</div>
+							<div class="h-64">
+								<canvas id="peakChart"></canvas>
+							</div>
+						</div>
+					</div>
+
+					<!-- Retention Alert Box -->
+					<div
+						class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-5"
+					>
+						<div
+							class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4"
+						>
+							<div>
+								<h3
+									class="font-bold text-slate-900 text-sm flex items-center gap-2"
+								>
+									<i
+										data-lucide="heart-handshake"
+										class="w-4 h-4 text-amber-500"
+									></i>
+									Alerta de Retención (Pagaron pero no asisten
+									hace +10 días)
+								</h3>
+								<p class="text-xs text-slate-500">
+									Contactarlos a tiempo reduce un 40% la
+									deserción del mes siguiente.
+								</p>
+							</div>
+						</div>
+						<div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+							<div
+								class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/60"
+							>
+								<div>
+									<p
+										class="font-semibold text-sm text-slate-900"
+									>
+										Sofía Villalba
+									</p>
+									<p class="text-xs text-slate-500">
+										Último ingreso: hace 14 días • Cuota al
+										día
+									</p>
+								</div>
+								<button
+									onclick="
+										sendWhatsApp(
+											'Sofía Villalba',
+											'3843412290',
+											'retention',
+										)
+									"
+									class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium flex items-center gap-1.5 transition"
+								>
+									<i
+										data-lucide="message-circle"
+										class="w-3.5 h-3.5"
+									></i>
+									Saludar
+								</button>
+							</div>
+							<div
+								class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200/60"
+							>
+								<div>
+									<p
+										class="font-semibold text-sm text-slate-900"
+									>
+										Diego Ledesma
+									</p>
+									<p class="text-xs text-slate-500">
+										Último ingreso: hace 11 días • Cuota al
+										día
+									</p>
+								</div>
+								<button
+									onclick="
+										sendWhatsApp(
+											'Diego Ledesma',
+											'3843458812',
+											'retention',
+										)
+									"
+									class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium flex items-center gap-1.5 transition"
+								>
+									<i
+										data-lucide="message-circle"
+										class="w-3.5 h-3.5"
+									></i>
+									Saludar
+								</button>
+							</div>
+						</div>
+					</div>
+				</section>
+
+				<!-- SECTION 2: MEMBERS & FEES -->
+				<section id="sec-members" class="hidden space-y-4">
+					<div
+						class="bg-white p-4 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col sm:flex-row gap-3 justify-between"
+					>
+						<div class="relative flex-1 max-w-md">
+							<i
+								data-lucide="search"
+								class="w-4 h-4 text-slate-400 absolute left-3.5 top-3"
+							></i>
+							<input
+								type="text"
+								id="member-search"
+								onkeyup="renderMembersTable()"
+								placeholder="Buscar por nombre o DNI..."
+								class="w-full pl-10 pr-4 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-slate-900"
+							/>
+						</div>
+						<div class="flex gap-2">
+							<select
+								id="member-filter"
+								onchange="renderMembersTable()"
+								class="px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none"
+							>
+								<option value="all">Todos los estados</option>
+								<option value="active">Al día</option>
+								<option value="warning">Por vencer</option>
+								<option value="expired">Vencidos</option>
+							</select>
+						</div>
+					</div>
+
+					<div
+						class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden"
+					>
+						<div class="overflow-x-auto">
+							<table class="w-full text-left border-collapse">
+								<thead>
+									<tr
+										class="border-b border-slate-200 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-wider text-slate-500"
+									>
+										<th class="py-3.5 px-4">Socio / DNI</th>
+										<th class="py-3.5 px-4">Plan</th>
+										<th class="py-3.5 px-4">Vencimiento</th>
+										<th class="py-3.5 px-4">Estado</th>
+										<th class="py-3.5 px-4 text-right">
+											Acciones
+										</th>
+									</tr>
+								</thead>
+								<tbody
+									id="members-tbody"
+									class="divide-y divide-slate-100 text-sm"
+								>
+									<!-- Populated by JS -->
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</section>
+
+				<!-- SECTION 3: LIVE DOOR ACCESS -->
+				<section id="sec-access" class="hidden space-y-4">
+					<div
+						class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex items-center justify-between"
+					>
+						<div>
+							<h2 class="font-bold text-slate-900 text-base">
+								Registro de Terminal de Puerta
+							</h2>
+							<p class="text-xs text-slate-500">
+								Sincronizado en tiempo real con la tablet de
+								entrada
+							</p>
+						</div>
+						<span
+							class="flex items-center gap-2 text-xs font-medium text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-full border border-emerald-200"
+						>
+							<span
+								class="w-2 h-2 rounded-full bg-emerald-500 animate-ping"
+							></span>
+							Terminal Activa
+						</span>
+					</div>
+
+					<div
+						class="bg-white rounded-2xl border border-slate-200/80 shadow-sm divide-y divide-slate-100"
+						id="access-feed"
+					>
+						<!-- Populated by JS -->
+					</div>
+				</section>
+
+				<!-- SECTION 4: POS & CASH REGISTER -->
+				<section
+					id="sec-pos"
+					class="hidden grid grid-cols-1 lg:grid-cols-3 gap-6"
+				>
+					<div
+						class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4"
+					>
+						<h2 class="font-bold text-slate-900 text-base">
+							Venta Rápida (Kiosco / Suplementos)
+						</h2>
+						<div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+							<button
+								onclick="addPosItem('Agua Mineral 500ml', 1200)"
+								class="p-4 rounded-xl border border-slate-200 hover:border-slate-900 text-left transition"
+							>
+								<p class="font-semibold text-sm text-slate-900">
+									Agua Mineral 500ml
+								</p>
+								<p
+									class="text-xs text-emerald-600 font-bold mt-1"
+								>
+									$ 1.200
+								</p>
+							</button>
+							<button
+								onclick="addPosItem('Bebida Isotónica', 2500)"
+								class="p-4 rounded-xl border border-slate-200 hover:border-slate-900 text-left transition"
+							>
+								<p class="font-semibold text-sm text-slate-900">
+									Bebida Isotónica
+								</p>
+								<p
+									class="text-xs text-emerald-600 font-bold mt-1"
+								>
+									$ 2.500
+								</p>
+							</button>
+							<button
+								onclick="addPosItem('Barra Proteica', 2800)"
+								class="p-4 rounded-xl border border-slate-200 hover:border-slate-900 text-left transition"
+							>
+								<p class="font-semibold text-sm text-slate-900">
+									Barra Proteica
+								</p>
+								<p
+									class="text-xs text-emerald-600 font-bold mt-1"
+								>
+									$ 2.800
+								</p>
+							</button>
+							<button
+								onclick="addPosItem('Scoop Whey Protein', 3500)"
+								class="p-4 rounded-xl border border-slate-200 hover:border-slate-900 text-left transition"
+							>
+								<p class="font-semibold text-sm text-slate-900">
+									Scoop Whey Protein
+								</p>
+								<p
+									class="text-xs text-emerald-600 font-bold mt-1"
+								>
+									$ 3.500
+								</p>
+							</button>
+							<button
+								onclick="
+									addPosItem('Pase Diario (Visita)', 4000)
+								"
+								class="p-4 rounded-xl border border-slate-200 hover:border-slate-900 text-left transition"
+							>
+								<p class="font-semibold text-sm text-slate-900">
+									Pase Diario (Visita)
+								</p>
+								<p
+									class="text-xs text-emerald-600 font-bold mt-1"
+								>
+									$ 4.000
+								</p>
+							</button>
+						</div>
+					</div>
+
+					<div
+						class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between space-y-4"
+					>
+						<div>
+							<h3
+								class="font-bold text-slate-900 text-base border-b border-slate-100 pb-3"
+							>
+								Ticket Actual
+							</h3>
+							<ul
+								id="pos-cart"
+								class="divide-y divide-slate-100 my-3 text-sm max-h-56 overflow-y-auto"
+							>
+								<li
+									class="py-6 text-center text-xs text-slate-400"
+								>
+									Seleccioná productos para cobrar
+								</li>
+							</ul>
+						</div>
+						<div class="border-t border-slate-200 pt-3 space-y-3">
+							<div
+								class="flex justify-between font-bold text-base"
+							>
+								<span>Total</span>
+								<span id="pos-total">$ 0</span>
+							</div>
+							<button
+								onclick="checkoutPos()"
+								class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition"
+							>
+								Registrar Venta en Caja
+							</button>
+						</div>
+					</div>
+				</section>
+
+				<!-- SECTION 5: ROUTINES & STAFF -->
+				<section
+					id="sec-routines"
+					class="hidden grid grid-cols-1 md:grid-cols-2 gap-6"
+				>
+					<div
+						class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4"
+					>
+						<div class="flex items-center justify-between">
+							<h2 class="font-bold text-slate-900 text-base">
+								Plantillas de Rutinas (QR)
+							</h2>
+							<span class="text-xs text-slate-400"
+								>Se visualizan al escanear en puerta</span
+							>
+						</div>
+						<div class="space-y-2.5">
+							<div
+								class="p-3.5 rounded-xl border border-slate-200 flex items-center justify-between"
+							>
+								<div>
+									<p
+										class="font-semibold text-sm text-slate-900"
+									>
+										Hipertrofia 4 Días (Intermedio)
+									</p>
+									<p class="text-xs text-slate-500">
+										42 socios asignados
+									</p>
+								</div>
+								<span
+									class="text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg"
+									>Activa</span
+								>
+							</div>
+							<div
+								class="p-3.5 rounded-xl border border-slate-200 flex items-center justify-between"
+							>
+								<div>
+									<p
+										class="font-semibold text-sm text-slate-900"
+									>
+										Adaptación Full Body (Principiante)
+									</p>
+									<p class="text-xs text-slate-500">
+										31 socios asignados
+									</p>
+								</div>
+								<span
+									class="text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg"
+									>Activa</span
+								>
+							</div>
+						</div>
+					</div>
+
+					<div
+						class="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm space-y-4"
+					>
+						<h2 class="font-bold text-slate-900 text-base">
+							Profesores y Recepción
+						</h2>
+						<div class="space-y-2.5">
+							<div
+								class="p-3.5 rounded-xl border border-slate-200 flex items-center justify-between"
+							>
+								<div>
+									<p
+										class="font-semibold text-sm text-slate-900"
+									>
+										Prof. Franco Díaz
+									</p>
+									<p class="text-xs text-slate-500">
+										Turno Tarde • Puede armar rutinas y
+										cobrar
+									</p>
+								</div>
+								<span
+									class="text-xs text-emerald-600 font-semibold"
+									>En turno</span
+								>
+							</div>
+							<div
+								class="p-3.5 rounded-xl border border-slate-200 flex items-center justify-between"
+							>
+								<div>
+									<p
+										class="font-semibold text-sm text-slate-900"
+									>
+										Valentina Ruiz
+									</p>
+									<p class="text-xs text-slate-500">
+										Recepción Mañana • Control de caja
+									</p>
+								</div>
+								<span class="text-xs text-slate-400"
+									>Fuera de turno</span
+								>
+							</div>
+						</div>
+					</div>
+				</section>
+			</main>
+		</div>
+
+		<!-- MODAL: PAYMENT / RENEWAL WITH SPINNER -->
+		<div
+			id="modal-payment"
+			class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4"
+		>
+			<div
+				class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl"
+			>
+				<div class="flex items-center justify-between">
+					<h3 class="font-bold text-slate-900 text-base">
+						Registrar Pago de Cuota
+					</h3>
+					<button
+						onclick="closeModal('modal-payment')"
+						class="text-slate-400 hover:text-slate-600"
+					>
+						<i data-lucide="x" class="w-5 h-5"></i>
+					</button>
+				</div>
+				<div id="pay-modal-body" class="space-y-4">
+					<div
+						class="bg-slate-50 p-3.5 rounded-xl border border-slate-200"
+					>
+						<p class="text-xs text-slate-500">Socio seleccionado</p>
+						<p
+							class="font-bold text-slate-900 text-sm"
+							id="pay-member-name"
+						>
+							Nombre
+						</p>
+					</div>
+					<div>
+						<label
+							class="block text-xs font-medium text-slate-700 mb-1"
+							>Plan a renovar</label
+						>
+						<select
+							id="pay-plan"
+							class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl"
+						>
+							<option value="18000">
+								Pase Libre Mensual — $ 18.000
+							</option>
+							<option value="15000">
+								Plan 3 veces/semana — $ 15.000
+							</option>
+						</select>
+					</div>
+					<div>
+						<label
+							class="block text-xs font-medium text-slate-700 mb-1"
+							>Medio de Pago</label
+						>
+						<select
+							id="pay-method"
+							class="w-full px-3 py-2 text-sm border border-slate-200 rounded-xl"
+						>
+							<option>Transferencia / Mercado Pago</option>
+							<option>Efectivo en Caja</option>
+						</select>
+					</div>
+					<button
+						onclick="confirmPayment()"
+						class="w-full py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold transition"
+					>
+						Confirmar Cobro y Habilitar Puerta
+					</button>
+				</div>
+				<!-- Spinner State -->
+				<div
+					id="pay-modal-spinner"
+					class="hidden py-8 flex-col items-center justify-center space-y-3"
+				>
+					<div
+						class="w-10 h-10 border-4 border-slate-200 border-t-slate-900 rounded-full animate-spin"
+					></div>
+					<p class="text-sm font-medium text-slate-700">
+						Registrando pago y sincronizando puerta...
+					</p>
+				</div>
+			</div>
+		</div>
+
+		<!-- MODAL: NEW MEMBER -->
+		<div
+			id="modal-new-member"
+			class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4"
+		>
+			<div
+				class="bg-white rounded-2xl max-w-md w-full p-6 space-y-4 shadow-xl"
+			>
+				<div class="flex items-center justify-between">
+					<h3 class="font-bold text-slate-900 text-base">
+						Alta de Nuevo Socio
+					</h3>
+					<button
+						onclick="closeModal('modal-new-member')"
+						class="text-slate-400 hover:text-slate-600"
+					>
+						<i data-lucide="x" class="w-5 h-5"></i>
+					</button>
+				</div>
+				<div class="space-y-3">
+					<input
+						type="text"
+						id="new-name"
+						placeholder="Nombre y Apellido"
+						class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl"
+					/>
+					<input
+						type="text"
+						id="new-dni"
+						placeholder="DNI (sin puntos)"
+						class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl"
+					/>
+					<input
+						type="text"
+						id="new-phone"
+						placeholder="WhatsApp (ej. 3843412233)"
+						class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl"
+					/>
+					<select
+						id="new-plan"
+						class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl"
+					>
+						<option value="Pase Libre Mensual">
+							Pase Libre Mensual ($18.000)
+						</option>
+						<option value="Plan 3 veces/semana">
+							Plan 3 veces/semana ($15.000)
+						</option>
+					</select>
+					<button
+						onclick="addNewMember()"
+						class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold transition"
+					>
+						Guardar Socio
+					</button>
+				</div>
+			</div>
+		</div>
+
+		<!-- Toast Notification -->
+		<div
+			id="toast"
+			class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs font-medium px-4 py-3 rounded-xl shadow-lg flex items-center gap-2"
+		>
+			<i
+				data-lucide="check-circle-2"
+				class="w-4 h-4 text-emerald-400"
+			></i>
+			<span id="toast-msg">Operación exitosa</span>
+		</div>
+
+		<script>
+			lucide.createIcons();
+
+			// Mock Data
+			let members = [
+				{
+					id: 1,
+					name: "Lucas Fernández",
+					dni: "38451290",
+					phone: "3843419022",
+					plan: "Pase Libre Mensual",
+					expiry: "18/12/2026",
+					status: "active",
+					amount: 18000,
+				},
+				{
+					id: 2,
+					name: "Juan Pérez",
+					dni: "41209843",
+					phone: "3843451120",
+					plan: "Plan 3 veces/semana",
+					expiry: "26/11/2026",
+					status: "warning",
+					amount: 15000,
+				},
+				{
+					id: 3,
+					name: "Martín Gómez",
+					dni: "35901122",
+					phone: "3843409981",
+					plan: "Pase Libre Mensual",
+					expiry: "10/11/2026",
+					status: "expired",
+					amount: 18000,
+				},
+				{
+					id: 4,
+					name: "Claudia Pereyra",
+					dni: "42890112",
+					phone: "3843487712",
+					plan: "Pase Libre Mensual",
+					expiry: "15/11/2026",
+					status: "expired",
+					amount: 18000,
+				},
+				{
+					id: 5,
+					name: "Gonzalo Paz",
+					dni: "39112045",
+					phone: "3843423319",
+					plan: "Plan 3 veces/semana",
+					expiry: "20/12/2026",
+					status: "active",
+					amount: 15000,
+				},
+			];
+
+			const accessLogs = [
+				{
+					time: "19:42",
+					name: "Lucas Fernández",
+					dni: "38.451.290",
+					status: "granted",
+					note: "Pase Libre • Rutina Día 3",
+				},
+				{
+					time: "19:38",
+					name: "Martín Gómez",
+					dni: "35.901.122",
+					status: "denied",
+					note: "Cuota vencida (10/11)",
+				},
+				{
+					time: "19:31",
+					name: "Juan Pérez",
+					dni: "41.209.843",
+					status: "granted",
+					note: "Descontó clase (Quedan 2)",
+				},
+				{
+					time: "19:15",
+					name: "Gonzalo Paz",
+					dni: "39.112.045",
+					status: "granted",
+					note: "Plan 3x Semana",
+				},
+			];
+
+			let selectedMemberId = null;
+			let posCart = [];
+
+			// Navigation
+			function switchTab(tab) {
+				document
+					.querySelectorAll("main > section")
+					.forEach((s) => s.classList.add("hidden"));
+				document
+					.getElementById(`sec-${tab}`)
+					.classList.remove("hidden");
+
+				document.querySelectorAll(".nav-btn").forEach((b) => {
+					b.classList.remove("tab-active");
+					b.classList.add("text-slate-600", "hover:bg-slate-100");
+				});
+				const activeBtn = document.getElementById(`nav-${tab}`);
+				activeBtn.classList.add("tab-active");
+				activeBtn.classList.remove(
+					"text-slate-600",
+					"hover:bg-slate-100",
+				);
+
+				const titles = {
+					dashboard: "Resumen General",
+					members: "Gestión de Socios y Cuotas",
+					access: "Control de Ingresos en Puerta",
+					pos: "Caja Diaria y Punto de Venta",
+					routines: "Rutinas y Equipo de Trabajo",
+				};
+				document.getElementById("page-title").textContent = titles[tab];
+				if (window.innerWidth < 1024) toggleSidebar(false);
+			}
+
+			function toggleSidebar(force) {
+				const sb = document.getElementById("sidebar");
+				if (force === false) sb.classList.add("-translate-x-full");
+				else sb.classList.toggle("-translate-x-full");
+			}
+
+			// Render Members Table
+			function renderMembersTable() {
+				const query = document
+					.getElementById("member-search")
+					.value.toLowerCase();
+				const filter = document.getElementById("member-filter").value;
+				const tbody = document.getElementById("members-tbody");
+				tbody.innerHTML = "";
+
+				members
+					.filter(
+						(m) =>
+							(filter === "all" || m.status === filter) &&
+							(m.name.toLowerCase().includes(query) ||
+								m.dni.includes(query)),
+					)
+					.forEach((m) => {
+						const badge =
+							m.status === "active"
+								? '<span class="px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">Al día</span>'
+								: m.status === "warning"
+									? '<span class="px-2.5 py-1 rounded-full text-xs font-medium bg-amber-50 text-amber-700 border border-amber-200">Por vencer</span>'
+									: '<span class="px-2.5 py-1 rounded-full text-xs font-medium bg-rose-50 text-rose-700 border border-rose-200">Vencida</span>';
+
+						tbody.innerHTML += `
+            <tr class="hover:bg-slate-50/80 transition">
+              <td class="py-3.5 px-4">
+                <p class="font-semibold text-slate-900">${m.name}</p>
+                <p class="text-xs text-slate-400">DNI ${m.dni}</p>
+              </td>
+              <td class="py-3.5 px-4 text-slate-600">${m.plan}</td>
+              <td class="py-3.5 px-4 font-medium text-slate-700">${m.expiry}</td>
+              <td class="py-3.5 px-4">${badge}</td>
+              <td class="py-3.5 px-4 text-right space-x-1.5">
+                <button onclick="sendWhatsApp('${m.name}', '${m.phone}', 'billing', ${m.amount})" title="Enviar recordatorio WhatsApp" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-medium transition">
+                  <i data-lucide="message-circle" class="w-3.5 h-3.5"></i> Avisar
+                </button>
+                <button onclick="openPaymentModal(${m.id})" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-medium transition">
+                  Cobrar
+                </button>
+              </td>
+            </tr>
+          `;
+					});
+				lucide.createIcons();
+			}
+
+			// Render Access Logs
+			function renderAccessLogs() {
+				const feed = document.getElementById("access-feed");
+				feed.innerHTML = accessLogs
+					.map(
+						(log) => `
+        <div class="p-4 flex items-center justify-between">
+          <div class="flex items-center gap-3.5">
+            <div class="w-9 h-9 rounded-full flex items-center justify-center ${log.status === "granted" ? "bg-emerald-100 text-emerald-700" : "bg-rose-100 text-rose-700"}">
+              <i data-lucide="${log.status === "granted" ? "check" : "x"}" class="w-4 h-4"></i>
+            </div>
+            <div>
+              <p class="font-semibold text-sm text-slate-900">${log.name} <span class="text-xs font-normal text-slate-400">(${log.dni})</span></p>
+              <p class="text-xs text-slate-500">${log.note}</p>
+            </div>
+          </div>
+          <span class="text-xs font-semibold text-slate-400">${log.time} hs</span>
+        </div>
+      `,
+					)
+					.join("");
+				lucide.createIcons();
+			}
+
+			// WhatsApp Helper
+			function sendWhatsApp(name, phone, type, amount = 0) {
+				const msg =
+					type === "retention"
+						? `Hola ${name}! Cómo estás? Te extrañamos por Iron Gym Quimilí, está todo bien? Te esperamos cuando quieras para entrenar!`
+						: `Hola ${name}! Te recordamos desde Iron Gym Quimilí que tu cuota mensual ($${amount.toLocaleString("es-AR")}) está próxima a vencer o vencida. Podés abonar en recepción o transferir al alias IRONGYM.QUIMILI.`;
+				window.open(
+					`https://wa.me/549${phone}?text=${encodeURIComponent(msg)}`,
+					"_blank",
+				);
+			}
+
+			// Modals & Payment Spinner
+			function openModal(id) {
+				document.getElementById(id).classList.remove("hidden");
+			}
+			function closeModal(id) {
+				document.getElementById(id).classList.add("hidden");
+			}
+
+			function openPaymentModal(id) {
+				selectedMemberId = id;
+				const m = members.find((x) => x.id === id);
+				document.getElementById("pay-member-name").textContent =
+					`${m.name} (DNI ${m.dni})`;
+				document
+					.getElementById("pay-modal-body")
+					.classList.remove("hidden");
+				document
+					.getElementById("pay-modal-spinner")
+					.classList.add("hidden");
+				openModal("modal-payment");
+			}
+
+			function confirmPayment() {
+				document
+					.getElementById("pay-modal-body")
+					.classList.add("hidden");
+				const spinner = document.getElementById("pay-modal-spinner");
+				spinner.classList.remove("hidden");
+				spinner.classList.add("flex");
+
+				setTimeout(() => {
+					const m = members.find((x) => x.id === selectedMemberId);
+					if (m) {
+						m.status = "active";
+						m.expiry = "22/12/2026";
+					}
+					renderMembersTable();
+					closeModal("modal-payment");
+					showToast(
+						`Cuota de ${m.name} registrada. Puerta habilitada.`,
+					);
+				}, 900);
+			}
+
+			function addNewMember() {
+				const name = document.getElementById("new-name").value.trim();
+				const dni = document.getElementById("new-dni").value.trim();
+				const phone = document.getElementById("new-phone").value.trim();
+				const plan = document.getElementById("new-plan").value;
+				if (!name || !dni) return;
+
+				members.unshift({
+					id: Date.now(),
+					name,
+					dni,
+					phone: phone || "3843000000",
+					plan,
+					expiry: "22/12/2026",
+					status: "active",
+					amount: 18000,
+				});
+				renderMembersTable();
+				closeModal("modal-new-member");
+				showToast(`Socio ${name} dado de alta correctamente.`);
+			}
+
+			// POS Logic
+			function addPosItem(name, price) {
+				posCart.push({ name, price });
+				renderPosCart();
+			}
+
+			function renderPosCart() {
+				const list = document.getElementById("pos-cart");
+				if (posCart.length === 0) {
+					list.innerHTML =
+						'<li class="py-6 text-center text-xs text-slate-400">Seleccioná productos para cobrar</li>';
+					document.getElementById("pos-total").textContent = "$ 0";
+					return;
+				}
+				let total = 0;
+				list.innerHTML = posCart
+					.map((item, idx) => {
+						total += item.price;
+						return `<li class="py-2 flex justify-between items-center">
+          <span>${item.name}</span>
+          <span class="font-semibold">$ ${item.price.toLocaleString("es-AR")}</span>
+        </li>`;
+					})
+					.join("");
+				document.getElementById("pos-total").textContent =
+					`$ ${total.toLocaleString("es-AR")}`;
+			}
+
+			function checkoutPos() {
+				if (posCart.length === 0) return;
+				posCart = [];
+				renderPosCart();
+				showToast("Venta registrada en la caja del turno.");
+			}
+
+			function showToast(msg) {
+				const toast = document.getElementById("toast");
+				document.getElementById("toast-msg").textContent = msg;
+				toast.classList.remove("hidden");
+				setTimeout(() => toast.classList.add("hidden"), 3200);
+			}
+
+			// Charts Initialization
+			function initCharts() {
+				new Chart(document.getElementById("revenueChart"), {
+					type: "bar",
+					data: {
+						labels: ["Jun", "Jul", "Ago", "Sep", "Oct", "Nov"],
+						datasets: [
+							{
+								label: "Ingresos",
+								data: [
+									1650000, 1820000, 1950000, 2100000, 2150000,
+									2450000,
+								],
+								backgroundColor: "#0f172a",
+								borderRadius: 6,
+							},
+							{
+								label: "Gastos Fijos",
+								data: [
+									620000, 640000, 680000, 710000, 730000,
+									750000,
+								],
+								backgroundColor: "#cbd5e1",
+								borderRadius: 6,
+							},
+						],
+					},
+					options: {
+						responsive: true,
+						maintainAspectRatio: false,
+						plugins: { legend: { position: "bottom" } },
+					},
+				});
+
+				new Chart(document.getElementById("peakChart"), {
+					type: "line",
+					data: {
+						labels: ["08h", "10h", "14h", "17h", "19h", "21h"],
+						datasets: [
+							{
+								label: "Socios promedio",
+								data: [14, 18, 9, 22, 41, 28],
+								borderColor: "#10b981",
+								backgroundColor: "rgba(16, 185, 129, 0.1)",
+								fill: true,
+								tension: 0.4,
+							},
+						],
+					},
+					options: {
+						responsive: true,
+						maintainAspectRatio: false,
+						plugins: { legend: { display: false } },
+					},
+				});
+			}
+
+			renderMembersTable();
+			renderAccessLogs();
+			initCharts();
+		</script>
+	</body>
+</html>
